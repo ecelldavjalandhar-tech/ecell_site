@@ -1,3 +1,4 @@
+import assets from '../config/assets';
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import {
@@ -20,12 +21,12 @@ const principles = [
 ];
 
 const backgroundVideos = {
-  night: '/NIGHT_BACKDROP_4k.mp4',
-  day: '/finalise_web_backdrop_4k.mp4',
+  night: assets.backdropNightVideo,
+  day: assets.backdropDayVideo,
 };
 const mobileBackgroundImages = {
-  night: '/Moonlit%20Temple%20Garden%20at%20Night%20(1).png',
-  day: '/Red%20and%20White%20Garden%20Courtyard.png',
+  night: assets.backdropNightImage,
+  day: assets.backdropDayImage,
 };
 const logoExtrusionDepths = Array.from({ length: 25 }, (_, index) => index - 12);
 
@@ -91,7 +92,7 @@ export default function UiPreview() {
           : 'border-white/15 bg-[#171815]/45 shadow-[0_12px_40px_rgba(0,0,0,.12)]'
       }`}>
         <Link to="/" className="flex items-center gap-3" aria-label="E-Cell DAV Jalandhar home">
-          <img src="/logo.png" alt="E-Cell DAV Jalandhar" className="h-12 w-12 object-contain" />
+          <img src={assets.logo} alt="E-Cell DAV Jalandhar" className="h-12 w-12 object-contain" />
           <div>
             <p className="text-lg font-black leading-none tracking-tight text-white">E-CELL</p>
             <p className="mt-1 text-[8px] font-bold uppercase tracking-[0.29em] text-[#f1b58b]">DAV Jalandhar</p>
@@ -504,8 +505,8 @@ export default function UiPreview() {
                         aria-hidden="true"
                       />
                     ))}
-                    <img src="/logo.png" alt="" className="hero-logo-art-back" aria-hidden="true" />
-                    <img src="/logo.png" alt="" className="hero-logo-art" aria-hidden="true" />
+                    <img src={assets.logo} alt="" className="hero-logo-art-back" aria-hidden="true" />
+                    <img src={assets.logo} alt="" className="hero-logo-art" aria-hidden="true" />
                   </motion.div>
                   <svg
                     className="hero-saturn-ring hero-saturn-ring-front z-20"
@@ -729,7 +730,7 @@ export default function UiPreview() {
       <footer className="bg-[#211a16] px-5 py-8 text-white sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-[92rem] flex-col gap-6 border-t border-white/10 pt-7 sm:flex-row sm:items-center sm:justify-between">
           <Link to="/" className="flex w-fit items-center gap-3" aria-label="E-Cell DAV Jalandhar home">
-            <img src="/logo.png" alt="" className="h-10 w-10 object-contain" />
+            <img src={assets.logo} alt="" className="h-10 w-10 object-contain" />
             <span>
               <span className="block text-sm font-black tracking-wide">E-CELL</span>
               <span className="mt-1 block text-[8px] font-bold uppercase tracking-[0.22em] text-[#f1b58b]">DAV Jalandhar</span>

@@ -136,8 +136,18 @@ if ($method === 'DELETE') {
     if (!$pdo) sendJsonResponse(true, 'Member deleted (simulated)');
 
     try {
+        $find = $pdo->prepare("SELECT photo_url FROM team_members WHERE id = :id LIMIT 1");
+        $find->execute([':id' => $id]);
+        $row = $find->fetch();
+
         $stmt = $pdo->prepare("DELETE FROM team_members WHERE id = :id");
         $stmt->execute([':id' => $id]);
+
+        if (!empty($row['photo_url'])) {
+            require_once __DIR__ . '/../config/cloudinary.php';
+            Cloudinary::deleteByUrl($row['photo_url']);
+        }
+
         sendJsonResponse(true, 'Team member deleted successfully');
     } catch (PDOException $e) {
         sendJsonResponse(false, 'Database error: ' . $e->getMessage(), null, 500);

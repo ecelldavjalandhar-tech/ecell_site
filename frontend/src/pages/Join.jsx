@@ -1,3 +1,4 @@
+import assets from '../config/assets';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
@@ -163,7 +164,7 @@ export default function Join() {
               <div className="bg-slate-900 text-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <img
-                    src="/logo.png"
+                    src={assets.logo}
                     alt="E-Cell DAV Logo"
                     className="w-12 h-12 object-contain bg-white/10 rounded-xl p-1"
                   />

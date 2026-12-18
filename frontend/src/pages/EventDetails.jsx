@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { 
-  Calendar, Clock, MapPin, CheckCircle2, ArrowRight, 
-  Share2, ChevronLeft, Sparkles, Award, Users, BookOpen, Quote 
+import {
+  Calendar, Clock, MapPin, CheckCircle2, ArrowRight,
+  Share2, ChevronLeft, Sparkles, Award, Users, BookOpen, Quote, ExternalLink
 } from 'lucide-react';
 import { api } from '../services/api';
 
@@ -52,6 +52,12 @@ export default function EventDetails() {
     { id: 'organizers', label: 'Organizers' },
   ];
 
+  const scrollToSection = (id) => {
+    setActiveSection(id);
+    const el = document.getElementById(`section-${id}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className="pt-24 pb-20 min-h-screen bg-white text-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -68,7 +74,7 @@ export default function EventDetails() {
         {/* Hero Event Banner (Dark Style from Stitch Reference) */}
         <div className="relative rounded-3xl overflow-hidden bg-slate-950 text-white shadow-xl">
           <img
-            src={event.poster_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1400&q=80'}
+            src={event.poster_url || 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1400/v1797613540/ecell/seed/photo-1540575467063-178a50c2df87.jpg'}
             alt={event.title}
             className="absolute inset-0 w-full h-full object-cover opacity-35"
           />
@@ -143,7 +149,7 @@ export default function EventDetails() {
               {sidebarItems.map((item) => (
                 <button
                   key={item.id}
-                  onClick={() => setActiveSection(item.id)}
+                  onClick={() => scrollToSection(item.id)}
                   className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors ${
                     activeSection === item.id
                       ? 'bg-primary-600 text-white shadow-sm'
@@ -160,17 +166,49 @@ export default function EventDetails() {
           <div className="lg:col-span-9 space-y-8">
             
             {/* About The Event */}
-            <div className="ui-card p-6 sm:p-8 bg-white border border-slate-200 space-y-4">
+            <div id="section-about" className="ui-card p-6 sm:p-8 bg-white border border-slate-200 space-y-4">
               <h2 className="font-display font-black text-xl text-slate-900 uppercase">
                 About the Event
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
                 {event.about_details || event.short_description}
               </p>
+              {event.learn_points && event.learn_points.length > 0 && (
+                <div className="space-y-2 pt-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">What You'll Learn</h4>
+                  <ul className="list-disc list-inside text-xs text-slate-600 space-y-1">
+                    {event.learn_points.map((pt, i) => <li key={i}>{pt}</li>)}
+                  </ul>
+                </div>
+              )}
+              {event.speakers && event.speakers.length > 0 && (
+                <div className="space-y-2 pt-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Speakers</h4>
+                  <div className="flex flex-wrap gap-3">
+                    {event.speakers.map((sp, i) => (
+                      <div key={i} className="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-xl text-xs">
+                        {sp.photo && <img src={sp.photo} alt={sp.name} className="w-8 h-8 rounded-full object-cover" />}
+                        <div><span className="font-bold text-slate-800">{sp.name}</span>{sp.role ? <span className="text-slate-500"> — {sp.role}</span> : ''}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {event.organizers && event.organizers.length > 0 && (
+                <div className="space-y-2 pt-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Organizers</h4>
+                  <p className="text-xs text-slate-600">{event.organizers.join(', ')}</p>
+                </div>
+              )}
+              {event.external_reg_url && event.registration_mode === 'external' && (
+                <a href={event.external_reg_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-700 mt-2">
+                  Register on External Link <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
             </div>
 
-            {/* Event Highlights with Icons & Quote Card */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+            {/* Event Highlights */}
+            <div id="section-highlights" className="grid grid-cols-1 md:grid-cols-12 gap-6">
               
               {/* Highlights Left (7 cols) */}
               <div className="md:col-span-7 ui-card p-6 bg-white border border-slate-200 space-y-4">
@@ -210,7 +248,7 @@ export default function EventDetails() {
             </div>
 
             {/* Eligibility & Rules */}
-            <div className="ui-card p-6 sm:p-8 bg-white border border-slate-200 space-y-4">
+            <div id="section-eligibility" className="ui-card p-6 sm:p-8 bg-white border border-slate-200 space-y-4">
               <h3 className="font-display font-bold text-base text-slate-900 uppercase">
                 Who Can Participate & Rules
               </h3>
@@ -226,11 +264,11 @@ export default function EventDetails() {
             </div>
 
             {/* Schedule Timeline */}
-            {event.schedule && event.schedule.length > 0 && (
-              <div className="ui-card p-6 sm:p-8 bg-white border border-slate-200 space-y-4">
-                <h3 className="font-display font-bold text-base text-slate-900 uppercase">
-                  Schedule Timeline
-                </h3>
+            <div id="section-schedule" className="ui-card p-6 sm:p-8 bg-white border border-slate-200 space-y-4">
+              <h3 className="font-display font-bold text-base text-slate-900 uppercase">
+                Schedule Timeline
+              </h3>
+              {event.schedule && event.schedule.length > 0 ? (
                 <div className="space-y-3">
                   {event.schedule.map((s, idx) => (
                     <div key={idx} className="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
@@ -244,6 +282,16 @@ export default function EventDetails() {
                     </div>
                   ))}
                 </div>
+              ) : (
+                <p className="text-xs text-slate-400">Schedule will be announced soon.</p>
+              )}
+            </div>
+
+            {/* Organizers */}
+            {(event.organizers && event.organizers.length > 0) && (
+              <div id="section-organizers" className="ui-card p-6 sm:p-8 bg-white border border-slate-200 space-y-4">
+                <h3 className="font-display font-bold text-base text-slate-900 uppercase">Organizers</h3>
+                <p className="text-xs text-slate-600">{event.organizers.join(', ')}</p>
               </div>
             )}
 

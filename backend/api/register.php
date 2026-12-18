@@ -1,8 +1,11 @@
 <?php
 require_once __DIR__ . '/../config/cors.php';
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/mailer.php';
+require_once __DIR__ . '/../config/rate_limiter.php';
 
 initCors();
+rateLimit(RateLimiter::clientKey(), 5, 60); // 5 registrations per minute per IP
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendJsonResponse(false, 'Method not allowed', null, 405);
@@ -38,17 +41,7 @@ $db = Database::getInstance();
 $pdo = $db->getConnection();
 
 if (!$pdo) {
-    // Return mock success response for demo
-    sendJsonResponse(true, 'Registration successful!', [
-        'reg_code' => $reg_code,
-        'event_title' => 'E-Cell DAV Flagship Event',
-        'full_name' => $full_name,
-        'email' => $email,
-        'phone' => $phone,
-        'college' => $college,
-        'course' => $course,
-        'registered_at' => date('Y-m-d H:i:s')
-    ]);
+    sendJsonResponse(false, 'Server error: Unable to connect to database. Please try again later.', null, 503);
 }
 
 try {
@@ -113,6 +106,19 @@ try {
         ':linkedin_url' => $linkedin_url,
         ':startup_idea' => $startup_idea
     ]);
+
+    // Send confirmation email to registrant
+    try {
+        $subject = "Registration Confirmed: " . $event['title'];
+        $body = "Dear " . $full_name . ",\n\n"
+            . "Your registration for \"" . $event['title'] . "\" has been confirmed.\n"
+            . "Registration ID: " . $reg_code . "\n"
+            . "Event Date: " . date('Y-m-d', strtotime($event['event_date'])) . "\n"
+            . "Venue: " . $event['venue'] . "\n\n"
+            . "Please bring this registration ID for entry.\n\n"
+            . "Regards,\nE-Cell DAV College Jalandhar";
+        sendMailNotification($email, $subject, $body);
+    } catch (\Throwable $e) { /* non-fatal */ }
 
     sendJsonResponse(true, 'Registration confirmed successfully!', [
         'reg_code' => $reg_code,

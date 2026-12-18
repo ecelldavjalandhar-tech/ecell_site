@@ -1,8 +1,11 @@
 <?php
 require_once __DIR__ . '/../config/cors.php';
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/mailer.php';
+require_once __DIR__ . '/../config/rate_limiter.php';
 
 initCors();
+rateLimit(RateLimiter::clientKey(), 5, 60); // 5 applications per minute per IP
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendJsonResponse(false, 'Method not allowed', null, 405);
@@ -39,19 +42,7 @@ $db = Database::getInstance();
 $pdo = $db->getConnection();
 
 if (!$pdo) {
-    // Simulated offline/demo mode response
-    sendJsonResponse(true, 'Membership application submitted successfully!', [
-        'app_code' => $app_code,
-        'full_name' => $full_name,
-        'email' => $email,
-        'phone' => $phone,
-        'college' => $college,
-        'course' => $course,
-        'semester_year' => $semester_year,
-        'department_interest' => $department_interest,
-        'status' => 'pending',
-        'applied_at' => date('Y-m-d H:i:s')
-    ]);
+    sendJsonResponse(false, 'Server error: Unable to connect to database. Please try again later.', null, 503);
 }
 
 try {
@@ -94,6 +85,18 @@ try {
         ':past_experience' => $past_experience,
         ':linkedin_url' => $linkedin_url
     ]);
+
+    // Send confirmation email to applicant
+    try {
+        $subject = "Application Submitted: E-Cell DAV Membership";
+        $body = "Dear " . $full_name . ",\n\n"
+            . "Your membership application has been submitted successfully.\n"
+            . "Application ID: " . $app_code . "\n"
+            . "Preferred Wing: " . $department_interest . "\n\n"
+            . "We will review your application and get back to you.\n\n"
+            . "Regards,\nE-Cell DAV College Jalandhar";
+        sendMailNotification($email, $subject, $body);
+    } catch (\Throwable $e) { /* non-fatal */ }
 
     sendJsonResponse(true, 'Membership application submitted successfully! Welcome to E-Cell DAV.', [
         'app_code' => $app_code,

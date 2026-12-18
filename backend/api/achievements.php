@@ -83,8 +83,18 @@ if ($method === 'DELETE') {
     if (!$pdo) sendJsonResponse(true, 'Deleted (simulated)');
 
     try {
+        $find = $pdo->prepare("SELECT image_url FROM achievements WHERE id = :id LIMIT 1");
+        $find->execute([':id' => $id]);
+        $row = $find->fetch();
+
         $stmt = $pdo->prepare("DELETE FROM achievements WHERE id = :id");
         $stmt->execute([':id' => $id]);
+
+        if (!empty($row['image_url'])) {
+            require_once __DIR__ . '/../config/cloudinary.php';
+            Cloudinary::deleteByUrl($row['image_url']);
+        }
+
         sendJsonResponse(true, 'Achievement deleted successfully');
     } catch (PDOException $e) {
         sendJsonResponse(false, 'Database error: ' . $e->getMessage(), null, 500);

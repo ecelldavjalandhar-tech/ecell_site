@@ -1,3 +1,4 @@
+import assets from '../../config/assets';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { 
@@ -39,6 +40,7 @@ export default function AdminDashboard() {
   const [appStatusFilter, setAppStatusFilter] = useState('All');
   const [selectedApp, setSelectedApp] = useState(null);
   const [uploadingPoster, setUploadingPoster] = useState(false);
+  const [uploadingGalleryImage, setUploadingGalleryImage] = useState(false);
   const [uploadingAchieveImage, setUploadingAchieveImage] = useState(false);
   const [uploadingTeamPhoto, setUploadingTeamPhoto] = useState(false);
   const [teamSearch, setTeamSearch] = useState('');
@@ -210,14 +212,20 @@ export default function AdminDashboard() {
       showToast('Event saved successfully');
       setModalType(null);
       loadAllData();
+    } else {
+      showToast(res.message || 'Failed to save event');
     }
   };
 
   const handleDeleteEvent = async (id) => {
     if (window.confirm('Delete this event?')) {
-      await api.deleteEvent(id);
-      showToast('Event deleted');
-      loadAllData();
+      const res = await api.deleteEvent(id);
+      if (res.success) {
+        showToast('Event deleted');
+        loadAllData();
+      } else {
+        showToast(res.message || 'Failed to delete event');
+      }
     }
   };
 
@@ -336,34 +344,53 @@ export default function AdminDashboard() {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      showToast('Please select a valid image file');
+      showToast('Please select a valid image file (JPG, PNG, WEBP, GIF)');
       return;
     }
 
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('Image size exceeds 5MB limit');
+      return;
+    }
+
+    setUploadingGalleryImage(true);
     try {
       const res = await api.uploadImage(file);
       if (res.success && res.url) {
         setGalleryForm(prev => ({ ...prev, image_url: res.url }));
         showToast('Gallery image uploaded!');
+      } else {
+        showToast(res.message || 'Failed to upload gallery image');
       }
     } catch {
-      showToast('Upload error');
+      showToast('Error uploading image');
+    } finally {
+      setUploadingGalleryImage(false);
     }
   };
 
   const handleSaveGallery = async (e) => {
     e.preventDefault();
-    await api.saveGalleryItem(galleryForm);
-    showToast('Photo added to gallery');
-    setModalType(null);
-    loadAllData();
+    const res = await api.saveGalleryItem(galleryForm);
+    if (res.success) {
+      showToast(res.message || 'Photo added to gallery');
+      setModalType(null);
+      setGalleryForm({ title: '', category: 'Events', image_url: '', event_name: '', caption: '', is_featured: 1 });
+      loadAllData();
+    } else {
+      showToast(res.message || 'Failed to save photo');
+    }
   };
 
   const handleDeleteGallery = async (id) => {
     if (window.confirm('Delete photo?')) {
-      await api.deleteGalleryItem(id);
-      showToast('Photo removed');
-      loadAllData();
+      const res = await api.deleteGalleryItem(id);
+      if (res.success) {
+        showToast(res.message || 'Photo removed');
+        loadAllData();
+      } else {
+        showToast(res.message || 'Failed to delete photo');
+      }
     }
   };
 
@@ -436,24 +463,34 @@ export default function AdminDashboard() {
       showToast(achieveForm.id ? 'Achievement updated successfully' : 'Achievement added successfully');
       setModalType(null);
       loadAllData();
+    } else {
+      showToast(res.message || 'Failed to save achievement');
     }
   };
 
   const handleDeleteAchievement = async (id) => {
     if (window.confirm('Delete this achievement record?')) {
-      await api.deleteAchievement(id);
-      showToast('Achievement record deleted');
-      loadAllData();
+      const res = await api.deleteAchievement(id);
+      if (res.success) {
+        showToast('Achievement record deleted');
+        loadAllData();
+      } else {
+        showToast(res.message || 'Failed to delete achievement');
+      }
     }
   };
 
   // Resource Actions
   const handleSaveResource = async (e) => {
     e.preventDefault();
-    await api.saveResource(resourceForm);
-    showToast('Resource published');
-    setModalType(null);
-    loadAllData();
+    const res = await api.saveResource(resourceForm);
+    if (res.success) {
+      showToast(res.message || 'Resource published');
+      setModalType(null);
+      loadAllData();
+    } else {
+      showToast(res.message || 'Failed to save resource');
+    }
   };
 
   const handleDeleteResource = async (id) => {
@@ -482,9 +519,20 @@ export default function AdminDashboard() {
   // Settings Actions
   const handleSaveSettings = async (e) => {
     e.preventDefault();
-    await api.updateSettings({ settings });
-    await api.updateStats(stats);
-    showToast('Settings saved successfully');
+    const [settingsRes, statsRes] = await Promise.all([
+      api.updateSettings({ settings }),
+      api.updateStats(stats)
+    ]);
+    if (settingsRes.success) {
+      showToast(settingsRes.message || 'Settings saved');
+    } else {
+      showToast(settingsRes.message || 'Failed to save settings');
+    }
+    if (statsRes.success) {
+      showToast(statsRes.message || 'Stats updated');
+    } else if (!settingsRes.success) {
+      showToast(statsRes.message || 'Failed to update stats');
+    }
   };
 
   const navItems = [
@@ -495,6 +543,7 @@ export default function AdminDashboard() {
     { id: 'achievements', label: 'Achievements', icon: Trophy, badge: achievements.length },
     { id: 'team', label: 'Team', icon: Users, badge: team.length },
     { id: 'gallery', label: 'Gallery', icon: ImageIcon, badge: gallery.length },
+    { id: 'resources', label: 'Resources', icon: BookOpen, badge: resources.length },
     { id: 'messages', label: 'Messages', icon: MessageSquare, badge: messages.filter(m => !m.is_read).length },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
@@ -516,7 +565,7 @@ export default function AdminDashboard() {
           <div className="flex items-center justify-between pb-4 border-b border-slate-100">
             <div className="flex items-center gap-3">
               <img
-                src="/logo.png"
+                src={assets.logo}
                 alt="E-Cell Logo"
                 className="w-9 h-9 object-contain"
               />
@@ -946,7 +995,7 @@ export default function AdminDashboard() {
                     title: '',
                     slug: '',
                     category: 'Workshop',
-                    poster_url: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80',
+                    poster_url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_800/v1797613540/ecell/seed/photo-1540575467063-178a50c2df87.jpg',
                     event_date: new Date().toISOString().slice(0, 10),
                     event_time: '10:00 AM - 04:00 PM',
                     venue: 'DAV College Jalandhar',
@@ -988,11 +1037,11 @@ export default function AdminDashboard() {
                       <td className="p-4 w-20">
                         <div className="w-16 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shadow-xs flex-shrink-0">
                           <img
-                            src={ev.poster_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80'}
+                            src={ev.poster_url || 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_800/v1797613540/ecell/seed/photo-1540575467063-178a50c2df87.jpg'}
                             alt={ev.title}
                             className="w-full h-full object-cover"
                             onError={(e) => {
-                              e.target.src = 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80';
+                              e.target.src = 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_800/v1797613540/ecell/seed/photo-1540575467063-178a50c2df87.jpg';
                             }}
                           />
                         </div>
@@ -1143,7 +1192,7 @@ export default function AdminDashboard() {
                     description: '',
                     achievement_date: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
                     category: 'Competition',
-                    image_url: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80',
+                    image_url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613515/ecell/seed/photo-1511578314322-379afb476865.jpg',
                     proof_link: '',
                     is_featured: 1,
                     display_order: achievements.length + 1
@@ -1180,7 +1229,7 @@ export default function AdminDashboard() {
                               alt={item.title}
                               className="w-full h-full object-cover"
                               onError={(e) => {
-                                e.target.src = 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80';
+                                e.target.src = 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613515/ecell/seed/photo-1511578314322-379afb476865.jpg';
                               }}
                             />
                           ) : (
@@ -1458,7 +1507,7 @@ export default function AdminDashboard() {
                   setGalleryForm({
                     title: '',
                     category: 'Events',
-                    image_url: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80',
+                    image_url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613540/ecell/seed/photo-1540575467063-178a50c2df87.jpg',
                     event_name: 'E-Cell DAV Event',
                     caption: '',
                     is_featured: 1
@@ -1481,7 +1530,7 @@ export default function AdminDashboard() {
                       alt={g.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       onError={(e) => {
-                        e.target.src = 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80';
+                        e.target.src = 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_800/v1797613540/ecell/seed/photo-1540575467063-178a50c2df87.jpg';
                       }}
                     />
                     <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[9px] font-bold uppercase bg-slate-900/80 text-white backdrop-blur-xs">
@@ -1508,6 +1557,58 @@ export default function AdminDashboard() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {/* ==================================================== */}
+        {/* TAB: RESOURCES */}
+        {/* ==================================================== */}
+        {activeTab === 'resources' && (
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h3 className="font-display font-bold text-base text-slate-900">Resources & Toolkits</h3>
+              <button onClick={() => {
+                setResourceForm({ title: '', category: 'Startup', resource_type: 'PDF', file_url: '#', link_url: '', description: '', tags: '' });
+                setModalType('resource');
+              }} className="px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold hover:bg-primary-700 flex items-center gap-2">
+                <Plus className="w-4 h-4" /> Add Resource
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {resources.map((r) => (
+                <div key={r.id} className="ui-card p-4 bg-white border border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wide bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      {r.resource_type}
+                    </span>
+                    <span className="text-[11px] text-slate-400 font-bold uppercase">{r.category}</span>
+                  </div>
+                  <h4 className="font-bold text-sm text-slate-900">{r.title}</h4>
+                  <p className="text-xs text-slate-500 line-clamp-2">{r.description}</p>
+                  {r.tags && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {r.tags.split(',').map((tag, idx) => (
+                        <span key={idx} className="text-[10px] font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">#{tag.trim()}</span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button onClick={() => {
+                      setResourceForm(r);
+                      setModalType('resource');
+                    }} className="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100"><Edit3 className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => { if (window.confirm('Delete this resource?')) { handleDeleteResource(r.id); showToast('Resource removed'); loadAllData(); }}} className="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100"><Trash2 className="w-3.5 h-3.5" /></button>
+                  </div>
+                </div>
+              ))}
+              {resources.length === 0 && (
+                <div className="text-center py-16 ui-card max-w-md mx-auto p-8 bg-slate-50">
+                  <BookOpen className="w-8 h-8 text-slate-400 mx-auto" />
+                  <h3 className="font-bold text-sm text-slate-900 mt-3">No Resources Yet</h3>
+                  <p className="text-xs text-slate-500 mt-1">Click "Add Resource" to publish your first toolkit.</p>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1656,7 +1757,11 @@ export default function AdminDashboard() {
                   {eventForm.poster_url && (
                     <button
                       type="button"
-                      onClick={() => setEventForm({ ...eventForm, poster_url: '' })}
+                      onClick={async () => {
+                        const urlToDelete = eventForm.poster_url;
+                        setEventForm({ ...eventForm, poster_url: '' });
+                        try { await api.deleteUploadedImage(urlToDelete); } catch {}
+                      }}
                       className="text-[11px] font-bold text-rose-600 hover:underline"
                     >
                       Clear Image
@@ -1672,7 +1777,7 @@ export default function AdminDashboard() {
                       alt="Poster Preview"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       onError={(e) => {
-                        e.target.src = 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80';
+                        e.target.src = 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_800/v1797613540/ecell/seed/photo-1540575467063-178a50c2df87.jpg';
                       }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
@@ -1728,7 +1833,7 @@ export default function AdminDashboard() {
                       <Link2 className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
                       <input
                         type="url"
-                        placeholder="https://images.unsplash.com/..."
+                        placeholder="https://res.cloudinary.com/oxkdvezt/image/upload/..."
                         value={eventForm.poster_url}
                         onChange={(e) => setEventForm({ ...eventForm, poster_url: e.target.value })}
                         className="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs shadow-2xs"
@@ -1744,11 +1849,11 @@ export default function AdminDashboard() {
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {[
-                      { label: '💡 Tech Workshop', url: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80' },
-                      { label: '🚀 Hackathon / Ideathon', url: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80' },
-                      { label: '🎤 Keynote Summit', url: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=800&q=80' },
-                      { label: '🏆 Pitch Deck', url: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=800&q=80' },
-                      { label: '🤖 AI Bootcamp', url: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80' }
+                      { label: '💡 Tech Workshop', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_800/v1797613540/ecell/seed/photo-1540575467063-178a50c2df87.jpg' },
+                      { label: '🚀 Hackathon / Ideathon', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_800/v1797613511/ecell/seed/photo-1504384308090-c894fdcc538d.jpg' },
+                      { label: '🎤 Keynote Summit', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_800/v1797613502/ecell/seed/photo-1475721027785-f74eccf877e2.jpg' },
+                      { label: '🏆 Pitch Deck', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_800/v1797613544/ecell/seed/photo-1559136555-9303baea8ebd.jpg' },
+                      { label: '🤖 AI Bootcamp', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_800/v1797613526/ecell/seed/photo-1526374965328-7f61d4dc18c5.jpg' }
                     ].map((preset, idx) => (
                       <button
                         key={idx}
@@ -1922,7 +2027,11 @@ export default function AdminDashboard() {
                   {achieveForm.image_url && (
                     <button
                       type="button"
-                      onClick={() => setAchieveForm({ ...achieveForm, image_url: '' })}
+                      onClick={async () => {
+                        const urlToDelete = achieveForm.image_url;
+                        setAchieveForm({ ...achieveForm, image_url: '' });
+                        try { await api.deleteUploadedImage(urlToDelete); } catch {}
+                      }}
                       className="text-[11px] font-bold text-rose-600 hover:underline"
                     >
                       Clear Image
@@ -1938,7 +2047,7 @@ export default function AdminDashboard() {
                       alt="Achievement Preview"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       onError={(e) => {
-                        e.target.src = 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80';
+                        e.target.src = 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613515/ecell/seed/photo-1511578314322-379afb476865.jpg';
                       }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
@@ -1991,7 +2100,7 @@ export default function AdminDashboard() {
                       <Link2 className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
                       <input
                         type="url"
-                        placeholder="https://images.unsplash.com/..."
+                        placeholder="https://res.cloudinary.com/oxkdvezt/image/upload/..."
                         value={achieveForm.image_url}
                         onChange={(e) => setAchieveForm({ ...achieveForm, image_url: e.target.value })}
                         className="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs shadow-2xs"
@@ -2007,11 +2116,11 @@ export default function AdminDashboard() {
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {[
-                      { label: '🏆 National Challenge Trophy', url: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80' },
-                      { label: '💡 Smart Ideathon Podium', url: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80' },
-                      { label: '🚀 Startup Incubation', url: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1000&q=80' },
-                      { label: '🏅 Best Cell Citation', url: 'https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?auto=format&fit=crop&w=1000&q=80' },
-                      { label: '💰 Innovation Grant Cheque', url: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=1000&q=80' }
+                      { label: '🏆 National Challenge Trophy', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613515/ecell/seed/photo-1511578314322-379afb476865.jpg' },
+                      { label: '💡 Smart Ideathon Podium', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613531/ecell/seed/photo-1531482615713-2afd69097998.jpg' },
+                      { label: '🚀 Startup Incubation', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613542/ecell/seed/photo-1556761175-5973dc0f32e7.jpg' },
+                      { label: '🏅 Best Cell Citation', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613549/ecell/seed/photo-1567427017947-545c5f8d16ad.jpg' },
+                      { label: '💰 Innovation Grant Cheque', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613544/ecell/seed/photo-1559136555-9303baea8ebd.jpg' }
                     ].map((preset, idx) => (
                       <button
                         key={idx}
@@ -2146,7 +2255,11 @@ export default function AdminDashboard() {
                   {teamForm.photo_url && (
                     <button
                       type="button"
-                      onClick={() => setTeamForm({ ...teamForm, photo_url: '' })}
+                      onClick={async () => {
+                        const urlToDelete = teamForm.photo_url;
+                        setTeamForm({ ...teamForm, photo_url: '' });
+                        try { await api.deleteUploadedImage(urlToDelete); } catch {}
+                      }}
                       className="text-[11px] font-bold text-rose-600 hover:underline"
                     >
                       Clear Photo
@@ -2211,7 +2324,7 @@ export default function AdminDashboard() {
                       <Link2 className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
                       <input
                         type="url"
-                        placeholder="https://images.unsplash.com/..."
+                        placeholder="https://res.cloudinary.com/oxkdvezt/image/upload/..."
                         value={teamForm.photo_url}
                         onChange={(e) => setTeamForm({ ...teamForm, photo_url: e.target.value })}
                         className="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs shadow-2xs"
@@ -2227,12 +2340,12 @@ export default function AdminDashboard() {
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {[
-                      { label: '👔 Executive Head', url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80' },
-                      { label: '👨‍💼 Co-President', url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80' },
-                      { label: '👩‍💻 Tech Lead', url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80' },
-                      { label: '🎯 Operations Lead', url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80' },
-                      { label: '📈 Marketing Lead', url: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=600&q=80' },
-                      { label: '🎓 Faculty Advisor', url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80' }
+                      { label: '👔 Executive Head', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_600/v1797613538/ecell/seed/photo-1534528741775-53994a69daeb.jpg' },
+                      { label: '👨‍💼 Co-President', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_600/v1797613513/ecell/seed/photo-1507003211169-0a1dd7228f2d.jpg' },
+                      { label: '👩‍💻 Tech Lead', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_600/v1797613507/ecell/seed/photo-1494790108377-be9c29b29330.jpg' },
+                      { label: '🎯 Operations Lead', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_600/v1797613518/ecell/seed/photo-1517841905240-472988babdf9.jpg' },
+                      { label: '📈 Marketing Lead', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_600/v1797613504/ecell/seed/photo-1492562080023-ab3db95bfbce.jpg' },
+                      { label: '🎓 Faculty Advisor', url: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_600/v1797613552/ecell/seed/photo-1573496359142-b8d87734a5a2.jpg' }
                     ].map((preset, idx) => (
                       <button
                         key={idx}
@@ -2452,15 +2565,24 @@ export default function AdminDashboard() {
                   <input
                     type="url"
                     required
-                    placeholder="https://images.unsplash.com/..."
+                    placeholder="https://res.cloudinary.com/oxkdvezt/image/upload/..."
                     value={galleryForm.image_url}
                     onChange={(e) => setGalleryForm({ ...galleryForm, image_url: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200"
                   />
-                  <label className="w-full py-2 px-3 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold flex items-center justify-center gap-1.5 cursor-pointer text-xs">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Upload Image from Device</span>
-                    <input type="file" accept="image/*" onChange={handleGalleryFileUpload} className="hidden" />
+                  <label className={`w-full py-2 px-3 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold flex items-center justify-center gap-1.5 cursor-pointer text-xs ${uploadingGalleryImage ? 'opacity-60 cursor-not-allowed' : ''}`}>
+                    {uploadingGalleryImage ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Uploading Image...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Upload Image from Device</span>
+                      </>
+                    )}
+                    <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploadingGalleryImage} onChange={handleGalleryFileUpload} className="hidden" />
                   </label>
                 </div>
               </div>
@@ -2486,10 +2608,56 @@ export default function AdminDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold"
+                  disabled={uploadingGalleryImage}
+                  className="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold disabled:opacity-60"
                 >
                   Save Photo
                 </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Resource Modal */}
+      {modalType === 'resource' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-4 shadow-2xl border border-slate-200">
+            <h3 className="font-display font-bold text-lg text-slate-900">{resourceForm.id ? 'Edit Resource' : 'Add New Resource'}</h3>
+            <form onSubmit={handleSaveResource} className="space-y-3 text-xs">
+              <div>
+                <label className="text-slate-500 font-bold mb-1 block">Title *</label>
+                <input type="text" required value={resourceForm.title} onChange={(e) => setResourceForm({ ...resourceForm, title: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-slate-500 font-bold mb-1 block">Category</label>
+                  <select value={resourceForm.category} onChange={(e) => setResourceForm({ ...resourceForm, category: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+                    {['Startup','Entrepreneurship','Finance','Marketing','Useful Tools','Leadership'].map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-slate-500 font-bold mb-1 block">Type</label>
+                  <select value={resourceForm.resource_type} onChange={(e) => setResourceForm({ ...resourceForm, resource_type: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+                    <option value="PDF">PDF</option>
+                    <option value="Template">Template</option>
+                    <option value="Guide">Guide</option>
+                    <option value="Video">Video</option>
+                    <option value="Link">Link</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="text-slate-500 font-bold mb-1 block">File URL or Download Link</label>
+                <input type="url" value={resourceForm.file_url} onChange={(e) => setResourceForm({ ...resourceForm, file_url: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200" placeholder="https://..." />
+              </div>
+              <div>
+                <label className="text-slate-500 font-bold mb-1 block">Description *</label>
+                <textarea rows={3} value={resourceForm.description} onChange={(e) => setResourceForm({ ...resourceForm, description: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200" />
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onClick={() => setModalType(null)} className="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold">Cancel</button>
+                <button type="submit" className="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold">{resourceForm.id ? 'Update Resource' : 'Publish Resource'}</button>
               </div>
             </form>
           </div>
@@ -2536,12 +2704,12 @@ export default function AdminDashboard() {
               </div>
               <div className="p-3 bg-slate-50 rounded-xl">
                 <span className="text-[10px] text-slate-400 font-bold uppercase block">Roll / Student ID</span>
-                <span className="font-semibold text-slate-800">{selectedApp.roll_number || 'N/A'}</span>
+                <span className="font-semibold text-slate-800">{selectedApp.student_id || 'N/A'}</span>
               </div>
               <div className="p-3 bg-slate-50 rounded-xl">
                 <span className="text-[10px] text-slate-400 font-bold uppercase block">Submitted On</span>
                 <span className="font-semibold text-slate-800">
-                  {selectedApp.created_at ? new Date(selectedApp.created_at).toLocaleDateString() : 'Recent'}
+                  {selectedApp.applied_at ? new Date(selectedApp.applied_at).toLocaleDateString() : 'Recent'}
                 </span>
               </div>
               <div className="p-3 bg-slate-50 rounded-xl">
@@ -2573,18 +2741,18 @@ export default function AdminDashboard() {
             )}
 
             {/* Links / Portfolio */}
-            {selectedApp.linkedin_or_portfolio && (
+            {selectedApp.linkedin_url && (
               <div className="space-y-2">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Portfolio / LinkedIn / GitHub
                 </h4>
                 <a
-                  href={selectedApp.linkedin_or_portfolio}
+                  href={selectedApp.linkedin_url}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-block p-3 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-semibold underline break-all"
                 >
-                  {selectedApp.linkedin_or_portfolio} ↗
+                  {selectedApp.linkedin_url} ↗
                 </a>
               </div>
             )}

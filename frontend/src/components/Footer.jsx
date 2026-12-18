@@ -1,26 +1,38 @@
-import React from 'react';
+import assets from '../config/assets';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Mail, ShieldCheck } from 'lucide-react';
 import { InstagramIcon, LinkedInIcon, YouTubeIcon } from './SocialIcons';
+import { api } from '../services/api';
 
 export default function Footer() {
   const location = useLocation();
   const currentYear = new Date().getFullYear();
+  const [settings, setSettings] = useState(null);
+
+  useEffect(() => {
+    api.getSettings().then((data) => setSettings(data?.settings || null));
+  }, []);
 
   if (location.pathname.startsWith('/admin')) {
     return null;
   }
 
+  const email = settings?.contact_email || settings?.email || 'ecell@davjalandhar.ac.in';
+  const instagram = settings?.instagram_url || 'https://instagram.com/ecell_dav_jalandhar';
+  const linkedin = settings?.linkedin_url || 'https://linkedin.com/company/ecell-dav-jalandhar';
+  const youtube = settings?.youtube_url || 'https://youtube.com/@ecelldavjalandhar';
+
   return (
     <footer className="bg-[#211a16] text-white pt-14 pb-10 border-t border-[#4c352a]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-8 pb-10 border-b border-slate-800/80">
-          
+
           {/* Brand Left */}
           <div className="space-y-2 text-center md:text-left">
             <Link to="/" className="inline-flex items-center gap-3">
               <img
-                src="/logo.png"
+                src={assets.logo}
                 alt="E-Cell DAV Jalandhar Logo"
                 className="w-10 h-10 object-contain bg-white/10 rounded-xl p-1"
               />
@@ -53,7 +65,7 @@ export default function Footer() {
             <span className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Connect</span>
             <div className="flex items-center gap-3">
               <a
-                href="https://instagram.com/ecell_dav_jalandhar"
+                href={instagram}
                 target="_blank"
                 rel="noreferrer"
                 className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-primary-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
@@ -62,7 +74,7 @@ export default function Footer() {
                 <InstagramIcon className="w-4 h-4" />
               </a>
               <a
-                href="https://linkedin.com/company/ecell-dav-jalandhar"
+                href={linkedin}
                 target="_blank"
                 rel="noreferrer"
                 className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-primary-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
@@ -71,7 +83,7 @@ export default function Footer() {
                 <LinkedInIcon className="w-4 h-4" />
               </a>
               <a
-                href="https://youtube.com/@ecelldavjalandhar"
+                href={youtube}
                 target="_blank"
                 rel="noreferrer"
                 className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
@@ -80,7 +92,7 @@ export default function Footer() {
                 <YouTubeIcon className="w-4 h-4" />
               </a>
               <a
-                href="mailto:ecell@davjalandhar.ac.in"
+                href={`mailto:${email}`}
                 className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-primary-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
                 aria-label="Email"
               >

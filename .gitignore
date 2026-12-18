@@ -10,6 +10,8 @@ build/
 
 frontend/public/NIGHT_BACKDROP_4k.mp4
 frontend/public/finalise_web_backdrop_4k.mp4
+Assets/
+*.mp4
 
 
 

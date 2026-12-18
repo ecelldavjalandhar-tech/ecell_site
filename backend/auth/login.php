@@ -19,25 +19,7 @@ if (empty($username) || empty($password)) {
 
 $db = Database::getInstance();
 if (!$db->isConnected()) {
-    // Fallback for demonstration when MySQL server is not running locally
-    if (($username === 'admin' || $username === 'ecell@davjalandhar.ac.in') && $password === 'admin123') {
-        $token = AuthToken::generate([
-            'id' => 1,
-            'username' => 'admin',
-            'full_name' => 'E-Cell Administrator',
-            'role' => 'super_admin'
-        ]);
-        sendJsonResponse(true, 'Login successful', [
-            'token' => $token,
-            'user' => [
-                'id' => 1,
-                'username' => 'admin',
-                'full_name' => 'E-Cell Administrator',
-                'role' => 'super_admin'
-            ]
-        ]);
-    }
-    sendJsonResponse(false, 'Invalid credentials', null, 401);
+    sendJsonResponse(false, 'Server error: Unable to connect to database. Please try again later.', null, 503);
 }
 
 $pdo = $db->getConnection();

@@ -13,7 +13,7 @@ export default function OurWork() {
       category: 'Events',
       icon: Calendar,
       color: 'bg-blue-50 text-blue-600',
-      image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80',
+      image: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613540/ecell/seed/photo-1540575467063-178a50c2df87.jpg',
       description: 'Annual entrepreneurship summits bringing together 500+ students, venture capitalists, unicorn founders, and mentors across northern India.',
       points: ['Annual DAV E-Summit', 'Fireside Founder Series', 'Keynotes on Emerging Tech']
     },
@@ -23,7 +23,7 @@ export default function OurWork() {
       category: 'Workshops',
       icon: BookOpen,
       color: 'bg-purple-50 text-purple-600',
-      image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80',
+      image: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613531/ecell/seed/photo-1531482615713-2afd69097998.jpg',
       description: 'Hands-on learning sessions focusing on modern execution: from zero-to-one business modeling, no-code MVP development, to legal roadmaps.',
       points: ['Zero-to-One Founder Bootcamp', 'No-Code Prototype Building', 'Financial Modeling Essentials']
     },
@@ -33,7 +33,7 @@ export default function OurWork() {
       category: 'Competitions',
       icon: Trophy,
       color: 'bg-amber-50 text-amber-600',
-      image: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=1000&q=80',
+      image: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613544/ecell/seed/photo-1559136555-9303baea8ebd.jpg',
       description: 'Shark-tank style pitch competitions offering seed grants, prototyping lab credits, and direct venture capitalist feedback.',
       points: ['Tech Ideathon 2026', 'Innovate-X Pitch Challenge', 'Regional Ideathon Qualifiers']
     },
@@ -43,7 +43,7 @@ export default function OurWork() {
       category: 'Collaborations',
       icon: Network,
       color: 'bg-emerald-50 text-emerald-600',
-      image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80',
+      image: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613523/ecell/seed/photo-1522071820081-009f0129c71c.jpg',
       description: 'Active partnerships with regional angel networks, tech hubs, and corporate mentorship channels providing students with real-world exposure.',
       points: ['Angel Investor Connects', 'Co-Working & Lab Access', 'Founder Mentorship Panels']
     },
@@ -53,7 +53,7 @@ export default function OurWork() {
       category: 'Student Initiatives',
       icon: Rocket,
       color: 'bg-indigo-50 text-indigo-600',
-      image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1000&q=80',
+      image: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613521/ecell/seed/photo-1519389950473-47ba0277781c.jpg',
       description: 'Supporting ambitious DAVian students building micro-SaaS, sustainable agritech, consumer brands, and campus utility apps.',
       points: ['Pre-Seed Prototyping Support', 'Beta Testing on Campus', 'Founder Peer Accountability Groups']
     },
@@ -63,7 +63,7 @@ export default function OurWork() {
       category: 'Community',
       icon: Users,
       color: 'bg-rose-50 text-rose-600',
-      image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80',
+      image: 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613516/ecell/seed/photo-1517245386807-bb43f82c33c4.jpg',
       description: 'An open, inclusive space where any student curious about entrepreneurship can brainstorm, find co-founders, and develop leadership skills.',
       points: ['Weekly Brainstorm Circles', 'Freshman Orientation Bootcamps', 'Alumni Mentorship Network']
     }

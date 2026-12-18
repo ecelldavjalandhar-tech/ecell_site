@@ -72,6 +72,37 @@ if ($method === 'POST') {
     }
 }
 
+if ($method === 'PUT' || $method === 'PATCH') {
+    AuthToken::requireAdmin();
+    $input = getJsonInput();
+    $id = intval($_GET['id'] ?? ($input['id'] ?? 0));
+    if (!$id) sendJsonResponse(false, 'ID required', null, 400);
+
+    if (!$pdo) sendJsonResponse(true, 'Updated (simulated)');
+
+    try {
+        $allowedFields = ['title', 'category', 'image_url', 'event_name', 'caption', 'is_featured', 'display_order'];
+        $updates = [];
+        $params = [':id' => $id];
+        foreach ($allowedFields as $field) {
+            if (array_key_exists($field, $input)) {
+                $updates[] = "$field = :$field";
+                if ($field === 'is_featured') {
+                    $params[":$field"] = !empty($input[$field]) ? 1 : 0;
+                } else {
+                    $params[":$field"] = trim($input[$field]);
+                }
+            }
+        }
+        if (empty($updates)) sendJsonResponse(false, 'No fields to update', null, 400);
+        $stmt = $pdo->prepare("UPDATE gallery SET " . implode(', ', $updates) . " WHERE id = :id");
+        $stmt->execute($params);
+        sendJsonResponse(true, 'Gallery item updated');
+    } catch (PDOException $e) {
+        sendJsonResponse(false, 'Database error: ' . $e->getMessage(), null, 500);
+    }
+}
+
 if ($method === 'DELETE') {
     AuthToken::requireAdmin();
     $id = intval($_GET['id'] ?? 0);
@@ -80,8 +111,18 @@ if ($method === 'DELETE') {
     if (!$pdo) sendJsonResponse(true, 'Image deleted (simulated)');
 
     try {
+        $find = $pdo->prepare("SELECT image_url FROM gallery WHERE id = :id LIMIT 1");
+        $find->execute([':id' => $id]);
+        $row = $find->fetch();
+
         $stmt = $pdo->prepare("DELETE FROM gallery WHERE id = :id");
         $stmt->execute([':id' => $id]);
+
+        if (!empty($row['image_url'])) {
+            require_once __DIR__ . '/../config/cloudinary.php';
+            Cloudinary::deleteByUrl($row['image_url']);
+        }
+
         sendJsonResponse(true, 'Gallery item removed');
     } catch (PDOException $e) {
         sendJsonResponse(false, 'Database error: ' . $e->getMessage(), null, 500);

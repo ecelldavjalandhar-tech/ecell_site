@@ -80,7 +80,7 @@ export default function Home() {
                 {/* Main Collage Image */}
                 <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100">
                   <img
-                    src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80"
+                    src="https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613524/ecell/seed/photo-1522202176988-66273c2fd55f.jpg"
                     alt="Students collaborating at E-Cell"
                     className="w-full h-80 sm:h-96 object-cover"
                   />
@@ -113,7 +113,7 @@ export default function Home() {
                 {/* Secondary Thumbnail */}
                 <div className="hidden sm:block absolute -bottom-6 -right-6 w-36 h-28 rounded-2xl overflow-hidden border-4 border-white shadow-xl">
                   <img
-                    src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=400&q=80"
+                    src="https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_400/v1797613540/ecell/seed/photo-1540575467063-178a50c2df87.jpg"
                     alt="E-Summit Audience"
                     className="w-full h-full object-cover"
                   />
@@ -200,7 +200,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-xl">
             <img
-              src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1400&q=80"
+              src="https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1400/v1797613540/ecell/seed/photo-1540575467063-178a50c2df87.jpg"
               alt="Tech Ideathon Banner"
               className="absolute inset-0 w-full h-full object-cover opacity-35"
             />
@@ -387,7 +387,7 @@ export default function Home() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
               <div className="lg:col-span-4 rounded-2xl overflow-hidden shadow">
                 <img
-                  src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=600&q=80"
+                  src="https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_600/v1797613515/ecell/seed/photo-1511578314322-379afb476865.jpg"
                   alt="National Award"
                   className="w-full h-48 object-cover"
                 />

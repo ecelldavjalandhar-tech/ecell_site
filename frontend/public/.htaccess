@@ -1,0 +1,9 @@
+# React/Vite SPA fallback for cPanel Apache
+Options -MultiViews
+RewriteEngine On
+
+# Do not rewrite requests to /backend API or existing files/directories
+RewriteRule ^backend(/|$) - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [QSA,L]

@@ -99,7 +99,7 @@ export default function Team() {
             <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm hover:shadow-md transition-shadow">
               <div className="rounded-2xl overflow-hidden h-72 bg-slate-100">
                 <img
-                  src={leader.photo_url || `https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80`}
+                  src={leader.photo_url || `https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_600/v1797613538/ecell/seed/photo-1534528741775-53994a69daeb.jpg`}
                   alt={leader.name}
                   className="w-full h-full object-cover"
                 />

@@ -8,7 +8,7 @@ import {
   defaultResources
 } from '../data/defaultData';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost/backend';
+export const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost/backend';
 
 // Helper for HTTP requests
 async function request(endpoint, options = {}) {
@@ -68,10 +68,6 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(data)
     });
-    if (!res.success) {
-      setLocalData('settings', data);
-      return { success: true, message: 'Settings saved locally (Preview Mode)' };
-    }
     return res;
   },
 
@@ -86,10 +82,6 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ stats })
     });
-    if (!res.success) {
-      setLocalData('stats', stats);
-      return { success: true, message: 'Stats updated locally' };
-    }
     return res;
   },
 
@@ -125,29 +117,11 @@ export const api = {
     const url = isEdit ? `/api/events.php?id=${eventData.id}` : '/api/events.php';
     const method = isEdit ? 'PUT' : 'POST';
     const res = await request(url, { method, body: JSON.stringify(eventData) });
-    
-    if (!res.success) {
-      const list = getLocalData('events', defaultEvents);
-      if (isEdit) {
-        const updated = list.map(item => item.id === eventData.id ? { ...item, ...eventData } : item);
-        setLocalData('events', updated);
-      } else {
-        const newEvent = { ...eventData, id: Date.now(), registrations_count: 0 };
-        list.unshift(newEvent);
-        setLocalData('events', list);
-      }
-      return { success: true, message: 'Event saved successfully (Local Mock Mode)' };
-    }
     return res;
   },
 
   async deleteEvent(id) {
     const res = await request(`/api/events.php?id=${id}`, { method: 'DELETE' });
-    if (!res.success) {
-      const list = getLocalData('events', defaultEvents).filter(e => e.id !== id);
-      setLocalData('events', list);
-      return { success: true, message: 'Event deleted (Local Mock Mode)' };
-    }
     return res;
   },
 
@@ -215,25 +189,11 @@ export const api = {
     const url = isEdit ? `/api/team.php?id=${memberData.id}` : '/api/team.php';
     const method = isEdit ? 'PUT' : 'POST';
     const res = await request(url, { method, body: JSON.stringify(memberData) });
-    if (!res.success) {
-      const list = getLocalData('team', defaultTeam);
-      if (isEdit) {
-        setLocalData('team', list.map(m => m.id === memberData.id ? { ...m, ...memberData } : m));
-      } else {
-        list.push({ ...memberData, id: Date.now() });
-        setLocalData('team', list);
-      }
-      return { success: true, message: 'Team member saved (Local Mock Mode)' };
-    }
     return res;
   },
 
   async deleteTeamMember(id) {
     const res = await request(`/api/team.php?id=${id}`, { method: 'DELETE' });
-    if (!res.success) {
-      setLocalData('team', getLocalData('team', defaultTeam).filter(m => m.id !== id));
-      return { success: true, message: 'Member deleted' };
-    }
     return res;
   },
 
@@ -251,21 +211,11 @@ export const api = {
 
   async saveGalleryItem(data) {
     const res = await request('/api/gallery.php', { method: 'POST', body: JSON.stringify(data) });
-    if (!res.success) {
-      const list = getLocalData('gallery', defaultGallery);
-      list.unshift({ ...data, id: Date.now() });
-      setLocalData('gallery', list);
-      return { success: true, message: 'Image added (Local Mock Mode)' };
-    }
     return res;
   },
 
   async deleteGalleryItem(id) {
     const res = await request(`/api/gallery.php?id=${id}`, { method: 'DELETE' });
-    if (!res.success) {
-      setLocalData('gallery', getLocalData('gallery', defaultGallery).filter(g => g.id !== id));
-      return { success: true, message: 'Image deleted' };
-    }
     return res;
   },
 
@@ -280,26 +230,11 @@ export const api = {
     const isEdit = !!data.id;
     const url = isEdit ? `/api/achievements.php?id=${data.id}` : '/api/achievements.php';
     const res = await request(url, { method: 'POST', body: JSON.stringify(data) });
-    if (!res.success) {
-      const list = getLocalData('achievements', defaultAchievements);
-      if (isEdit) {
-        const updated = list.map(item => item.id === data.id ? { ...item, ...data } : item);
-        setLocalData('achievements', updated);
-      } else {
-        list.unshift({ ...data, id: Date.now() });
-        setLocalData('achievements', list);
-      }
-      return { success: true, message: isEdit ? 'Achievement updated successfully' : 'Achievement added successfully' };
-    }
     return res;
   },
 
   async deleteAchievement(id) {
     const res = await request(`/api/achievements.php?id=${id}`, { method: 'DELETE' });
-    if (!res.success) {
-      setLocalData('achievements', getLocalData('achievements', defaultAchievements).filter(a => a.id !== id));
-      return { success: true, message: 'Achievement deleted' };
-    }
     return res;
   },
 
@@ -317,21 +252,11 @@ export const api = {
 
   async saveResource(data) {
     const res = await request('/api/resources.php', { method: 'POST', body: JSON.stringify(data) });
-    if (!res.success) {
-      const list = getLocalData('resources', defaultResources);
-      list.unshift({ ...data, id: Date.now() });
-      setLocalData('resources', list);
-      return { success: true, message: 'Resource saved' };
-    }
     return res;
   },
 
   async deleteResource(id) {
     const res = await request(`/api/resources.php?id=${id}`, { method: 'DELETE' });
-    if (!res.success) {
-      setLocalData('resources', getLocalData('resources', defaultResources).filter(r => r.id !== id));
-      return { success: true, message: 'Resource deleted' };
-    }
     return res;
   },
 
@@ -393,20 +318,11 @@ export const api = {
 
   async updateRegistrationStatus(id, status) {
     const res = await request(`/api/registrations.php?id=${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
-    if (!res.success) {
-      const list = getLocalData('registrations', []);
-      setLocalData('registrations', list.map(r => r.id === id ? { ...r, status } : r));
-      return { success: true, message: 'Registration updated' };
-    }
     return res;
   },
 
   async deleteRegistration(id) {
     const res = await request(`/api/registrations.php?id=${id}`, { method: 'DELETE' });
-    if (!res.success) {
-      setLocalData('registrations', getLocalData('registrations', []).filter(r => r.id !== id));
-      return { success: true };
-    }
     return res;
   },
 
@@ -471,20 +387,11 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ status, notes })
     });
-    if (!res.success) {
-      const list = getLocalData('member_applications', []);
-      setLocalData('member_applications', list.map(a => a.id === id ? { ...a, status, notes: notes || a.notes } : a));
-      return { success: true, message: 'Application status updated' };
-    }
     return res;
   },
 
   async deleteMemberApplication(id) {
     const res = await request(`/api/member_applications.php?id=${id}`, { method: 'DELETE' });
-    if (!res.success) {
-      setLocalData('member_applications', getLocalData('member_applications', []).filter(a => a.id !== id));
-      return { success: true };
-    }
     return res;
   },
 
@@ -522,18 +429,6 @@ export const api = {
       return res;
     }
 
-    // Default demo fallback for admin credentials
-    if ((username === 'admin' || username === 'ecell@davjalandhar.ac.in') && password === 'admin123') {
-      const mockUser = { id: 1, username: 'admin', full_name: 'E-Cell Administrator', role: 'super_admin' };
-      localStorage.setItem('ecell_admin_token', 'mock_jwt_token_ecell_admin_2026');
-      localStorage.setItem('ecell_admin_user', JSON.stringify(mockUser));
-      return {
-        success: true,
-        message: 'Login successful (Demo Mode)',
-        data: { token: 'mock_jwt_token_ecell_admin_2026', user: mockUser }
-      };
-    }
-
     return res;
   },
 
@@ -558,22 +453,18 @@ export const api = {
           : `${API_BASE}${data.data.url.startsWith('/') ? '' : '/'}${data.data.url}`;
         return { success: true, url: fullUrl, filename: data.data.filename };
       }
-      // Fallback to local DataURL preview
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve({ success: true, url: reader.result, isPreview: true });
-        reader.onerror = () => resolve({ success: false, message: 'Failed to read file' });
-        reader.readAsDataURL(file);
-      });
+      return { success: false, message: data.message || 'Upload to Cloudinary failed' };
     } catch {
-      // Offline fallback
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve({ success: true, url: reader.result, isPreview: true });
-        reader.onerror = () => resolve({ success: false, message: 'Failed to upload image' });
-        reader.readAsDataURL(file);
-      });
+      return { success: false, message: 'Could not reach the server to upload the image' };
     }
+  },
+
+  async deleteUploadedImage(target) {
+    const body = typeof target === 'string' ? { url: target } : target;
+    return request('/api/upload.php', {
+      method: 'DELETE',
+      body: JSON.stringify(body)
+    });
   },
 
   logout() {

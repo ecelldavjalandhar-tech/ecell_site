@@ -476,6 +476,29 @@ footer {
     color: #94A3B8;
   }
 
+  /* Ensure crisp contrast on admin login inputs (including browser autofill) */
+  .ecell-admin .admin-login-input {
+    background-color: #020617;
+    color: #FFFFFF;
+    caret-color: #60A5FA;
+  }
+
+  .ecell-admin .admin-login-input:-webkit-autofill,
+  .ecell-admin .admin-login-input:-webkit-autofill:hover,
+  .ecell-admin .admin-login-input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #020617 inset;
+    -webkit-text-fill-color: #FFFFFF;
+    caret-color: #FFFFFF;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
+  /* Ensure light admin dashboard inputs/selects/textareas always render dark readable text */
+  .ecell-admin .bg-white input,
+  .ecell-admin .bg-white select,
+  .ecell-admin .bg-white textarea {
+    color: #0F172A;
+  }
+
   .ecell-public .bg-slate-900,
   .ecell-public .bg-\[\#0A1128\] {
     background-color: #382820;

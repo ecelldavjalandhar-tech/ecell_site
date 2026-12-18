@@ -72,6 +72,37 @@ if ($method === 'POST') {
     }
 }
 
+if ($method === 'PUT' || $method === 'PATCH') {
+    AuthToken::requireAdmin();
+    $input = getJsonInput();
+    $id = intval($_GET['id'] ?? ($input['id'] ?? 0));
+    if (!$id) sendJsonResponse(false, 'ID required', null, 400);
+
+    if (!$pdo) sendJsonResponse(true, 'Updated (simulated)');
+
+    try {
+        $allowedFields = ['title', 'category', 'resource_type', 'file_url', 'link_url', 'description', 'tags', 'is_featured'];
+        $updates = [];
+        $params = [':id' => $id];
+        foreach ($allowedFields as $field) {
+            if (array_key_exists($field, $input)) {
+                $updates[] = "$field = :$field";
+                if ($field === 'is_featured') {
+                    $params[":$field"] = !empty($input[$field]) ? 1 : 0;
+                } else {
+                    $params[":$field"] = trim($input[$field]);
+                }
+            }
+        }
+        if (empty($updates)) sendJsonResponse(false, 'No fields to update', null, 400);
+        $stmt = $pdo->prepare("UPDATE resources SET " . implode(', ', $updates) . " WHERE id = :id");
+        $stmt->execute($params);
+        sendJsonResponse(true, 'Resource updated');
+    } catch (PDOException $e) {
+        sendJsonResponse(false, 'Database error: ' . $e->getMessage(), null, 500);
+    }
+}
+
 if ($method === 'DELETE') {
     AuthToken::requireAdmin();
     $id = intval($_GET['id'] ?? 0);
@@ -80,8 +111,18 @@ if ($method === 'DELETE') {
     if (!$pdo) sendJsonResponse(true, 'Deleted (simulated)');
 
     try {
+        $find = $pdo->prepare("SELECT file_url FROM resources WHERE id = :id LIMIT 1");
+        $find->execute([':id' => $id]);
+        $row = $find->fetch();
+
         $stmt = $pdo->prepare("DELETE FROM resources WHERE id = :id");
         $stmt->execute([':id' => $id]);
+
+        if (!empty($row['file_url'])) {
+            require_once __DIR__ . '/../config/cloudinary.php';
+            Cloudinary::deleteByUrl($row['file_url']);
+        }
+
         sendJsonResponse(true, 'Resource deleted successfully');
     } catch (PDOException $e) {
         sendJsonResponse(false, 'Database error: ' . $e->getMessage(), null, 500);

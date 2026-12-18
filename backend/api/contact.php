@@ -2,8 +2,13 @@
 require_once __DIR__ . '/../config/cors.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/jwt_helper.php';
+require_once __DIR__ . '/../config/mailer.php';
+require_once __DIR__ . '/../config/rate_limiter.php';
 
 initCors();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    rateLimit(RateLimiter::clientKey(), 3, 60); // 3 contact messages per minute per IP
+}
 
 $db = Database::getInstance();
 $pdo = $db->getConnection();
@@ -40,6 +45,18 @@ if ($method === 'POST') {
             ':subject' => $subject,
             ':message' => $message
         ]);
+
+        // Send confirmation email to the contact person
+        try {
+            $subject = "We received your message: " . $subject;
+            $body = "Dear " . $name . ",\n\n"
+                . "Thank you for reaching out to E-Cell DAV College Jalandhar.\n"
+                . "We have received your message and will respond within 48 hours.\n\n"
+                . "Your message: " . $message . "\n\n"
+                . "Regards,\nE-Cell DAV College Jalandhar";
+            sendMailNotification($email, $subject, $body);
+        } catch (\Throwable $e) { /* non-fatal */ }
+
         sendJsonResponse(true, 'Your message has been received! The E-Cell DAV team will reach out to you shortly.', ['id' => $pdo->lastInsertId()]);
     } catch (PDOException $e) {
         sendJsonResponse(false, 'Database error: ' . $e->getMessage(), null, 500);

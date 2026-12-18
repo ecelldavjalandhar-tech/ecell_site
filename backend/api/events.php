@@ -242,8 +242,18 @@ if ($method === 'DELETE') {
     }
 
     try {
+        $find = $pdo->prepare("SELECT poster_url FROM events WHERE id = :id LIMIT 1");
+        $find->execute([':id' => $id]);
+        $row = $find->fetch();
+
         $stmt = $pdo->prepare("DELETE FROM events WHERE id = :id");
         $stmt->execute([':id' => $id]);
+
+        if (!empty($row['poster_url'])) {
+            require_once __DIR__ . '/../config/cloudinary.php';
+            Cloudinary::deleteByUrl($row['poster_url']);
+        }
+
         sendJsonResponse(true, 'Event deleted successfully');
     } catch (PDOException $e) {
         sendJsonResponse(false, 'Database error: ' . $e->getMessage(), null, 500);

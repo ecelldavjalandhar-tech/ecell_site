@@ -1,4 +1,20 @@
+# Protect sensitive files (.env, SQL, logs, backups) from direct HTTP access
+<FilesMatch "^\.env|(\.(sql|log|bak|ini|md))$">
+    Require all denied
+</FilesMatch>
+
+# Disable directory listing
+Options -Indexes
+
+# Block direct HTTP access to backend/config/*
 RewriteEngine On
+RewriteRule ^config(/|$) - [F,L]
+
+# Forward Authorization header to PHP (critical for Apache/CGI/cPanel)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Route unknown paths to index.php
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]

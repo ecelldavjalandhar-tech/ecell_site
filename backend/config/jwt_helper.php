@@ -5,9 +5,11 @@ require_once __DIR__ . '/env_loader.php';
 class AuthToken {
     private static function secret() {
         $secret = getenv('JWT_SECRET');
-        return $secret !== false && $secret !== ''
-            ? $secret
-            : 'ecell_dav_jalandhar_super_secret_jwt_key_2026_!@#';
+        if ($secret === false || $secret === '') {
+            // Fail closed: JWT_SECRET must be set in backend/.env
+            throw new RuntimeException('JWT_SECRET is not configured. Set it in backend/.env before generating or verifying tokens.');
+        }
+        return $secret;
     }
 
     public static function generate($payload) {

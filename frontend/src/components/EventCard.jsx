@@ -26,7 +26,7 @@ export default function EventCard({ event }) {
       {/* Event Image Container with Floating Overlays */}
       <div className="relative h-48 overflow-hidden bg-slate-100">
         <img
-          src={event.poster_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80'}
+          src={event.poster_url || 'https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_800/v1797613540/ecell/seed/photo-1540575467063-178a50c2df87.jpg'}
           alt={event.title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           loading="lazy"

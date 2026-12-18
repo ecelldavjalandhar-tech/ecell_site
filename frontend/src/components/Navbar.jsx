@@ -1,3 +1,4 @@
+import assets from '../config/assets';
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, ArrowRight, ShieldCheck } from 'lucide-react';
@@ -25,6 +26,7 @@ export default function Navbar() {
     { name: 'Live Events', path: '/live-events' },
     { name: 'DAV Summit', path: '/dav-summit' },
     { name: 'Achievements', path: '/achievements' },
+    { name: 'Resources', path: '/resources' },
     { name: 'Team', path: '/team' },
     { name: 'Gallery', path: '/gallery' },
     { name: 'About', path: '/about' },
@@ -53,7 +55,7 @@ export default function Navbar() {
         {/* Brand Logo & Title */}
         <Link to="/" className="flex items-center gap-2 sm:gap-3 group shrink-0 min-w-0">
           <img
-            src="/logo.png"
+            src={assets.logo}
             alt="E-Cell DAV Jalandhar Official Logo"
             className="w-10 h-10 sm:w-11 sm:h-11 object-contain group-hover:scale-105 transition-transform shrink-0"
           />

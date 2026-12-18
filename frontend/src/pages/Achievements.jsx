@@ -103,7 +103,7 @@ export default function Achievements() {
             {/* Left Image */}
             <div className="lg:col-span-5 rounded-2xl overflow-hidden shadow-md bg-slate-100 relative group h-64 sm:h-72">
               <img
-                src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80"
+                src="https://res.cloudinary.com/oxkdvezt/image/upload/f_auto,q_auto,w_1000/v1797613515/ecell/seed/photo-1511578314322-379afb476865.jpg"
                 alt="National Entrepreneurship Challenge Victory"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />

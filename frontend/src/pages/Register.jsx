@@ -32,15 +32,19 @@ export default function Register() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [registeredResult, setRegisteredResult] = useState(null);
+  const [closedEvents, setClosedEvents] = useState(new Set());
 
   useEffect(() => {
     async function loadEvents() {
       const data = await api.getEvents({ status: 'upcoming' });
       setEvents(data);
+      const closed = new Set(data.filter(ev => ev.registration_mode === 'closed').map(ev => String(ev.id)));
+      setClosedEvents(closed);
       if (preselectedEventId) {
         setSelectedEventId(preselectedEventId);
-      } else if (data.length > 0) {
-        setSelectedEventId(String(data[0].id));
+      } else {
+        const openEvents = data.filter(ev => ev.registration_mode !== 'closed');
+        if (openEvents.length > 0) setSelectedEventId(String(openEvents[0].id));
       }
       setLoadingEvents(false);
     }
@@ -66,12 +70,36 @@ export default function Register() {
       return;
     }
 
-    setSubmitting(true);
     const chosenEvent = events.find((ev) => String(ev.id) === String(selectedEventId));
+    if (!chosenEvent) {
+      setErrorMessage('Selected event not found. Please try again.');
+      return;
+    }
 
+    // Enforce registration_mode === 'external' — redirect to external URL
+    if (chosenEvent.registration_mode === 'external' && chosenEvent.external_reg_url) {
+      window.open(chosenEvent.external_reg_url, '_blank', 'noopener,noreferrer');
+      setErrorMessage('This event uses an external registration form. Redirecting...');
+      return;
+    }
+
+    // Enforce registration_mode === 'closed'
+    if (chosenEvent.registration_mode === 'closed') {
+      setErrorMessage('Registrations for this event are currently closed. Please check back later.');
+      return;
+    }
+
+    // Enforce max_seats capacity
+    const currentRegCount = chosenEvent.current_reg_count || 0;
+    if (chosenEvent.max_seats > 0 && currentRegCount >= chosenEvent.max_seats) {
+      setErrorMessage('All available seats for this event have been filled. Please try another event.');
+      return;
+    }
+
+    setSubmitting(true);
     const payload = {
       event_id: Number(selectedEventId),
-      event_title: chosenEvent?.title || 'E-Cell Flagship Event',
+      event_title: chosenEvent.title || 'E-Cell Flagship Event',
       ...formData
     };
 
@@ -145,14 +173,20 @@ export default function Register() {
                     value={selectedEventId}
                     onChange={(e) => setSelectedEventId(e.target.value)}
                     required
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-blue-600 focus:bg-white"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-blue-600 focus:bg-white disabled:bg-slate-100 disabled:text-slate-400"
                   >
-                    <option value="" disabled>-- Select an Upcoming Event --</option>
-                    {events.map((ev) => (
-                      <option key={ev.id} value={ev.id}>
-                        {ev.title} ({ev.category}) • {new Date(ev.event_date).toLocaleDateString()}
-                      </option>
-                    ))}
+                    <option value="" disabled>-- Select an Open Event --</option>
+                    {events.map((ev) => {
+                      const isClosed = ev.registration_mode === 'closed';
+                      const isFull = ev.max_seats > 0 && (ev.current_reg_count || 0) >= ev.max_seats;
+                      const disabled = isClosed || isFull;
+                      return (
+                        <option key={ev.id} value={ev.id} disabled={disabled}>
+                          {ev.title} ({ev.category}) • {new Date(ev.event_date).toLocaleDateString()}
+                          {isClosed ? ' [Closed]' : isFull ? ' [Full]' : ''}
+                        </option>
+                      );
+                    })}
                   </select>
                 )}
               </div>

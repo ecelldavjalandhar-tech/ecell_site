@@ -15,6 +15,7 @@ import Join from './pages/Join';
 import Team from './pages/Team';
 import Gallery from './pages/Gallery';
 import Achievements from './pages/Achievements';
+import Resources from './pages/Resources';
 import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
 import UiPreview from './pages/UiPreview';
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="/dav-summit" element={<DavSummit />} />
             <Route path="/live-events" element={<LiveEvents />} />
             <Route path="/achievements" element={<Achievements />} />
+            <Route path="/resources" element={<Resources />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/ui-preview" element={<Navigate to="/" replace />} />
 
